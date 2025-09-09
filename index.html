@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Undangan 3D Digital</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(to bottom, #fff0f6, #fff);
+      text-align: center;
+      font-family: "Poppins", sans-serif;
+    }
+    #hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #6a1b9a;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <section id="hero">
+    <h2 class="mb-3">Walimatul 'Ursy</h2>
+    <h1 class="fw-bold">Jajang & Gigin</h1>
+    <p class="mb-4">Dengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i</p>
+    <div id="canvas-container"></div>
+  </section>
+
+  <!-- Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
+  
+  <script>
+    // setup scene
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.getElementById("canvas-container").appendChild(renderer.domElement);
+
+    // light
+    const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambient);
+
+    const directional = new THREE.DirectionalLight(0xffffff, 1);
+    directional.position.set(5, 10, 5);
+    scene.add(directional);
+
+    camera.position.z = 3;
+
+    // load flower model
+    const loader = new THREE.GLTFLoader();
+    loader.load("flower.glb", function(gltf) {
+      const flower = gltf.scene;
+      flower.scale.set(1.5, 1.5, 1.5);
+      flower.rotation.y = Math.PI / 4;
+      scene.add(flower);
+
+      // animate flower
+      function animate() {
+        requestAnimationFrame(animate);
+        flower.rotation.y += 0.005; // pelan berputar
+        renderer.render(scene, camera);
+      }
+      animate();
+    }, undefined, function(error) {
+      console.error(error);
+    });
+
+    // resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
